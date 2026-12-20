@@ -681,58 +681,134 @@ local function SaveConfig(key, value)
 end
 
 
-wait()
-game:IsLoaded()
-wait()
 getgenv().Team = "Marines"
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Remotes = ReplicatedStorage:WaitForChild("Remotes")
-local CommF_ = Remotes:WaitForChild("CommF_")
-wait()
-Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-wait()
-workspace:FindFirstChild("Map")
-local module = require(ReplicatedStorage.Reparent)
-module.Unparent = function(arg, arg2)
+local function RK_Get(parent, name)
+	if not parent then
+		return nil
+	end
+	local ok, child = pcall(function()
+		return parent:FindFirstChild(name)
+	end)
+	return ok and child or nil
 end
-task.wait(0.4)
-game:IsLoaded()
--- Source leaked by SL | Get more free hub sources at https://discord.gg/zNyHGU6eUK
-local Main = Players.LocalPlayer.PlayerGui:WaitForChild("Main", 9000000000)
-Main:WaitForChild("Loading", 9000000000)
-task.wait()
-Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
-Players.LocalPlayer.Character:WaitForChild("Energy")
-local Data = Players.LocalPlayer:WaitForChild("Data")
-Data:WaitForChild("Level")
+local Remotes = RK_Get(ReplicatedStorage, "Remotes")
+local CommF_ = RK_Get(Remotes, "CommF_")
+local module
+do
+	local rep = RK_Get(ReplicatedStorage, "Reparent")
+	if rep then
+		local ok, m = pcall(require, rep)
+		if ok and type(m) == "table" then
+			module = m
+			module.Unparent = function(arg, arg2)
+			end
+		end
+	end
+end
+local Main
+do
+	local pg = Players.LocalPlayer and RK_Get(Players.LocalPlayer, "PlayerGui")
+	Main = RK_Get(pg, "Main")
+end
+local Data = Players.LocalPlayer and RK_Get(Players.LocalPlayer, "Data")
 local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local Lighting = game:GetService("Lighting")
-workspace:WaitForChild("Enemies")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local VirtualUser = game:GetService("VirtualUser")
 local Stats = game:GetService("Stats")
-Players.LocalPlayer.CharacterAdded:Connect(function(character)
-	character:WaitForChild("HumanoidRootPart")
+if Players.LocalPlayer then
+	pcall(function()
+		Players.LocalPlayer.CharacterAdded:Connect(function(character)
+			pcall(function()
+				character:WaitForChild("HumanoidRootPart", 10)
+			end)
+		end)
+	end)
+end
+pcall(function()
+	local Rocks = workspace:FindFirstChild("Rocks")
+	if Rocks then
+		Rocks:Destroy()
+	end
 end)
-local Rocks = workspace:FindFirstChild("Rocks")
-Rocks:Destroy()
 getgenv().RealKidOriginalNamecall = function(arg3, arg4)
 end
-local Part = Instance.new("Part")
-Part.Name = "_TpGhost"
-Part.Size = Vector3.new(1, 1, 1)
-Part.Anchored = true
-Part.CanCollide = false
-Part.CanTouch = false
-Part.Transparency = 1
-Part.Parent = workspace
-RunService.Stepped:Connect(OnSteppedNoClipUpdate)
--- [SL] Leaked By SL | Source Leak - Join https://discord.gg/zNyHGU6eUK
-RunService.Heartbeat:Connect(OnHeartbeatFarmUpdate)
-RunService.Heartbeat:Connect(OnHeartbeatBoatAndTweenUpdate)
-local Quests = ReplicatedStorage:WaitForChild("Quests")
-require(Quests)
+pcall(function()
+	if not workspace:FindFirstChild("_TpGhost") then
+		local Part = Instance.new("Part")
+		Part.Name = "_TpGhost"
+		Part.Size = Vector3.new(1, 1, 1)
+		Part.Anchored = true
+		Part.CanCollide = false
+		Part.CanTouch = false
+		Part.Transparency = 1
+		Part.Parent = workspace
+	end
+end)
+pcall(function()
+	RunService.Stepped:Connect(OnSteppedNoClipUpdate)
+	RunService.Heartbeat:Connect(OnHeartbeatFarmUpdate)
+	RunService.Heartbeat:Connect(OnHeartbeatBoatAndTweenUpdate)
+end)
+local Quests = RK_Get(ReplicatedStorage, "Quests")
+if Quests then
+	pcall(require, Quests)
+end
+-- Hien loi ra man hinh neu khong tai duoc UI
+local function RK_ShowError(msg)
+	pcall(function()
+		local parent = gethui and gethui() or nil
+		if not parent then
+			local lp = Players.LocalPlayer
+			parent = lp and lp:FindFirstChild("PlayerGui")
+		end
+		if not parent then
+			return
+		end
+		local old = parent:FindFirstChild("RealKidHub_Error")
+		if old then
+			old:Destroy()
+		end
+		local gui = Instance.new("ScreenGui")
+		gui.Name = "RealKidHub_Error"
+		gui.ResetOnSpawn = false
+		gui.DisplayOrder = 2147483647
+		gui.Parent = parent
+		local box = Instance.new("Frame")
+		box.Size = UDim2.new(0, 520, 0, 140)
+		box.Position = UDim2.new(0.5, -260, 0.5, -70)
+		box.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+		box.BorderSizePixel = 0
+		box.Parent = gui
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = box
+		local title = Instance.new("TextLabel")
+		title.Size = UDim2.new(1, -24, 0, 34)
+		title.Position = UDim2.new(0, 12, 0, 8)
+		title.BackgroundTransparency = 1
+		title.Text = "RealKid Hub - LOI TAI SCRIPT"
+		title.TextColor3 = Color3.fromRGB(255, 80, 80)
+		title.TextSize = 18
+		title.Font = Enum.Font.GothamBold
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.Parent = box
+		local body = Instance.new("TextLabel")
+		body.Size = UDim2.new(1, -24, 1, -52)
+		body.Position = UDim2.new(0, 12, 0, 44)
+		body.BackgroundTransparency = 1
+		body.Text = tostring(msg)
+		body.TextColor3 = Color3.fromRGB(235, 235, 235)
+		body.TextSize = 14
+		body.Font = Enum.Font.Code
+		body.TextWrapped = true
+		body.TextXAlignment = Enum.TextXAlignment.Left
+		body.TextYAlignment = Enum.TextYAlignment.Top
+		body.Parent = box
+	end)
+end
 -- RealKid Hub UI library (Obsidian) - embedded, no network needed
 local RK_OBSIDIAN_SOURCE = [==[
 local cloneref = (cloneref or clonereference or function(instance: any)
@@ -17519,6 +17595,7 @@ return Library
 ]==]
 local result2 = loadstring(RK_OBSIDIAN_SOURCE)()
 if type(result2) ~= "table" or type(result2.CreateWindow) ~= "function" then
+	RK_ShowError("Obsidian Library khong hop le (type=" .. type(result2) .. ").")
 	error("RealKid Hub: Obsidian Library khong hop le.")
 end
 
@@ -17526,15 +17603,14 @@ getgenv().Flags = {}
 getgenv().FlagNamesMapping = {}
 getgenv().IsScriptLoading = true
 getgenv().PendingConfigCallbacks = {}
-makefolder("RealKidHub/save2")
-local Window = result2:CreateWindow({
-	Title = "RealKid Hub",
-	Footer = ": Blox Fruits",
-	Icon = "rbxassetid://96220014754961",
-	Size = UDim2.fromOffset(640, 640),
-	Center = true,
-	AutoShow = true,
-})
+pcall(function() if makefolder then makefolder("RealKidHub/save2") end end)
+local Window = (function()
+	if not workspace.CurrentCamera then pcall(function() local waited = 0 while not workspace.CurrentCamera and waited < 5 do waited = waited + task.wait(0.1) end end) end
+	local okW, res = pcall(function() return result2:CreateWindow({ Title = "RealKid Hub", Footer = ": Blox Fruits", Icon = "rbxassetid://96220014754961", Size = UDim2.fromOffset(640, 640), Center = true, AutoShow = true }) end)
+	if okW and res then return res end
+	RK_ShowError("CreateWindow loi: " .. tostring(res))
+	error("RealKid Hub: CreateWindow loi: " .. tostring(res))
+end)()
 Window.NewMinimizer = function(arg5, arg6)
 end
 Window.MakeTab = function(arg7, arg8)
@@ -20401,35 +20477,71 @@ LeftGroupbox13:AddToggle("Auto Hop Secret Hint", {
 		end
 	end
 })
-local RFRequestBonusMomentReplication = ReplicatedStorage.Modules.Net:WaitForChild("RF/RequestBonusMomentReplication")
-ReplicatedStorage.Modules.Net:WaitForChild("RF/RequestNextRaidHint")
-require(ReplicatedStorage.Controllers.BonusMomentsController)
-require(ReplicatedStorage.DialogueController)
-require(ReplicatedStorage.ClientComponents.PodiumClient)
-local BonusMomentsRemoteEvent = ReplicatedStorage.Remotes:WaitForChild("BonusMomentsRemoteEvent")
+local RFRequestBonusMomentReplication
+local BonusMomentsRemoteEvent
+local RFGachaNetworkRF
+pcall(function()
+	local modulesFolder = ReplicatedStorage:FindFirstChild("Modules")
+	local netFolder = modulesFolder and (modulesFolder:FindFirstChild("Net") or modulesFolder:WaitForChild("Net", 2))
+	if netFolder then
+		RFRequestBonusMomentReplication = netFolder:FindFirstChild("RF/RequestBonusMomentReplication") or netFolder:WaitForChild("RF/RequestBonusMomentReplication", 2)
+		netFolder:FindFirstChild("RF/RequestNextRaidHint")
+		RFGachaNetworkRF = netFolder:FindFirstChild("RF/GachaNetworkRF") or netFolder:WaitForChild("RF/GachaNetworkRF", 2)
+	end
+end)
+pcall(function()
+	require(ReplicatedStorage.Controllers.BonusMomentsController)
+end)
+pcall(function()
+	require(ReplicatedStorage.DialogueController)
+end)
+pcall(function()
+	require(ReplicatedStorage.ClientComponents.PodiumClient)
+end)
+pcall(function()
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	if remotes then
+		BonusMomentsRemoteEvent = remotes:FindFirstChild("BonusMomentsRemoteEvent") or remotes:WaitForChild("BonusMomentsRemoteEvent", 2)
+	end
+end)
 task.spawn(function(...)
 	while task.wait(3) do
-	-- Leaked By SL | Source Leak [https://discord.gg/zNyHGU6eUK] | More leaks in our Discord
-		local response5 = RFRequestBonusMomentReplication:InvokeServer({ Type = "GetMomentProgress" })
-		for k, v7 in pairs(response5.Data) do
+		if RFRequestBonusMomentReplication then
+			pcall(function()
+				local response5 = RFRequestBonusMomentReplication:InvokeServer({ Type = "GetMomentProgress" })
+				if response5 and response5.Data then
+					for k, v7 in pairs(response5.Data) do
+					end
+				end
+				if Label5 then
+					Label5:SetText("Secret Quest Status\nHoàn thành: 0/39")
+				end
+			end)
 		end
-		Label5:SetText("Secret Quest Status\nHoàn thành: 0/39")
 	end
 end)
-BonusMomentsRemoteEvent.OnClientEvent:Connect(function(arg167)
-end)
+if BonusMomentsRemoteEvent then
+	BonusMomentsRemoteEvent.OnClientEvent:Connect(function(arg167)
+	end)
+end
 local CollectionService = game:GetService("CollectionService")
-require(ReplicatedStorage.Modules.Net)
+pcall(function()
+	require(ReplicatedStorage.Modules.Net)
+end)
 task.spawn(function(...)
 	while task.wait(1) do
-		Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-		workspace:FindFirstChild("Grand Brigade")
-		workspace["Grand Brigade"]:FindFirstChild("FakeVehicleSeat")
+		pcall(function()
+			local ch = Players.LocalPlayer and Players.LocalPlayer.Character
+			if ch then
+				ch:FindFirstChildOfClass("Humanoid")
+			end
+			local gb = workspace:FindFirstChild("Grand Brigade")
+			if gb then
+				gb:FindFirstChild("FakeVehicleSeat")
+			end
+		end)
 	end
 end)
-local Modules = ReplicatedStorage:WaitForChild("Modules")
-local Net = Modules:WaitForChild("Net")
-local RFGachaNetworkRF = Net:WaitForChild("RF/GachaNetworkRF")
 local LeftGroupbox14 = Tab4:AddLeftGroupbox("Farm")
 local Label6 = LeftGroupbox14:AddLabel("Cake Prince\nKilled: Đang tải...")
 task.spawn(function(...)
@@ -20496,10 +20608,20 @@ LeftGroupbox14:AddToggle("Ignore Cake Prince", {
 	end
 })
 task.spawn(function(...)
-	local Remotes2 = ReplicatedStorage:WaitForChild("Remotes")
-	Remotes2:WaitForChild("CommF_")
-	workspace:WaitForChild("Enemies")
-	workspace:WaitForChild("Map")
+	pcall(function()
+		local Remotes2 = ReplicatedStorage:FindFirstChild("Remotes") or ReplicatedStorage:WaitForChild("Remotes", 4)
+		if Remotes2 then
+			if not Remotes2:FindFirstChild("CommF_") then
+				Remotes2:WaitForChild("CommF_", 4)
+			end
+		end
+		if not workspace:FindFirstChild("Enemies") then
+			workspace:WaitForChild("Enemies", 4)
+		end
+		if not workspace:FindFirstChild("Map") then
+			workspace:WaitForChild("Map", 4)
+		end
+	end)
 	task.wait(0.3)
 	task.wait(0.3)
 	-- Want more leaked hubs? Join SL | Source Leak: https://discord.gg/zNyHGU6eUK
@@ -21030,8 +21152,13 @@ ScreenGui3.IgnoreGuiInset = true
 ScreenGui3.ResetOnSpawn = false
 ScreenGui3.DisplayOrder = 100
 -- SL Source Leak | https://discord.gg/zNyHGU6eUK | Join the server for more leaks
-local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
-ScreenGui3.Parent = PlayerGui
+local PlayerGui
+pcall(function()
+	PlayerGui = Players.LocalPlayer:FindFirstChild("PlayerGui")
+end)
+if PlayerGui then
+	ScreenGui3.Parent = PlayerGui
+end
 local Frame5 = Instance.new("Frame")
 Frame5.Name = "AimCircle"
 Frame5.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -21077,7 +21204,7 @@ LeftGroupbox21:AddToggle("Aimbot Skills", {
 })
 task.spawn(function(...)
 end)
-require(ReplicatedStorage.Mouse)
+pcall(function() require(ReplicatedStorage.Mouse) end)
 RunService.RenderStepped:Connect(function(deltaTime3)
 	Frame5.Visible = false
 end) -- Leaked by SL | Join https://discord.gg/zNyHGU6eUK for more leaks
@@ -21158,22 +21285,45 @@ task.spawn(function(...)
 end) -- [SL Source Leak] https://discord.gg/zNyHGU6eUK
 -- Leaked By SL | Source Leak [https://discord.gg/zNyHGU6eUK]
 local Tab34 = Window:AddTab("Fishing/Slap Fish")
-local Modules2 = ReplicatedStorage:WaitForChild("Modules")
-local Net2 = Modules2:WaitForChild("Net")
-local FishReplicated = ReplicatedStorage:WaitForChild("FishReplicated")
-FishReplicated:FindFirstChild("FishingRequest")
-local FishingClient = FishReplicated:WaitForChild("FishingClient")
-local Config = FishingClient:WaitForChild("Config")
-require(Config)
-local Util = ReplicatedStorage:WaitForChild("Util")
-local GetWaterHeightAtLocation = Util:WaitForChild("GetWaterHeightAtLocation")
-require(GetWaterHeightAtLocation)
-Net2:FindFirstChild("RF/JobsRemoteFunction")
-Net2:FindFirstChild("RF/Craft")
+local Modules2 = ReplicatedStorage:FindFirstChild("Modules")
+local Net2 = Modules2 and (Modules2:FindFirstChild("Net") or Modules2:WaitForChild("Net", 2))
+local FishReplicated = ReplicatedStorage:FindFirstChild("FishReplicated")
+local FishingClient
+local Config
+local Util
+local GetWaterHeightAtLocation
+pcall(function()
+	if FishReplicated then
+		FishReplicated:FindFirstChild("FishingRequest")
+		FishingClient = FishReplicated:FindFirstChild("FishingClient") or FishReplicated:WaitForChild("FishingClient", 2)
+		if FishingClient then
+			Config = FishingClient:FindFirstChild("Config") or FishingClient:WaitForChild("Config", 2)
+			if Config then
+				require(Config)
+			end
+		end
+	end
+	Util = ReplicatedStorage:FindFirstChild("Util") or ReplicatedStorage:WaitForChild("Util", 2)
+	if Util then
+		GetWaterHeightAtLocation = Util:FindFirstChild("GetWaterHeightAtLocation") or Util:WaitForChild("GetWaterHeightAtLocation", 2)
+		if GetWaterHeightAtLocation then
+			require(GetWaterHeightAtLocation)
+		end
+	end
+	if Net2 then
+		Net2:FindFirstChild("RF/JobsRemoteFunction")
+		Net2:FindFirstChild("RF/Craft")
+	end
+end)
 task.spawn(function(...)
-	local module5 = require(Net2)
-	local result4 = module5:RemoteEvent("FishingRemote", true)
-	result4.OnClientEvent:Connect(function(arg260)
+	pcall(function()
+		if not Net2 then
+			return
+		end
+		local module5 = require(Net2)
+		local result4 = module5:RemoteEvent("FishingRemote", true)
+		result4.OnClientEvent:Connect(function(arg260)
+		end)
 	end)
 end)
 _G.SelectedRod = "Fishing Rod"
@@ -21231,7 +21381,11 @@ LeftGroupbox22:AddToggle("Auto Z Skill", {
 task.spawn(function(...)
 end)
 task.spawn(function(...)
-	Net2:WaitForChild("RF/JobToolAbilities")
+	pcall(function()
+		if Net2 and not Net2:FindFirstChild("RF/JobToolAbilities") then
+			Net2:WaitForChild("RF/JobToolAbilities", 2)
+		end
+	end)
 	task.wait(0.1)
 	task.wait(0.1)
 end)
@@ -21594,30 +21748,59 @@ end) -- Join SL Discord: https://discord.gg/zNyHGU6eUK
 local LeftGroupbox27 = Tab37:AddLeftGroupbox("Stock Fruits")
 local Label15 = LeftGroupbox27:AddLabel("Normal Stock\n")
 local Label16 = LeftGroupbox27:AddLabel("Mirage Stock\n")
-local Remotes11 = ReplicatedStorage:WaitForChild("Remotes")
-local CommF_10 = Remotes11:WaitForChild("CommF_")
-CommF_10:InvokeServer("GetFruits", false)
-Label15:SetText("Normal Stock\nĐang cập nhật / Không có trái nào bán")
-local Remotes12 = ReplicatedStorage:WaitForChild("Remotes")
-local CommF_11 = Remotes12:WaitForChild("CommF_")
-CommF_11:InvokeServer("GetFruits", true)
-Label16:SetText("Mirage Stock\nĐang cập nhật / Không có trái nào bán")
+local Remotes11 = ReplicatedStorage:FindFirstChild("Remotes")
+local CommF_10 = Remotes11 and Remotes11:FindFirstChild("CommF_")
+if CommF_10 then
+	pcall(function()
+		CommF_10:InvokeServer("GetFruits", false)
+	end)
+end
+if Label15 then
+	Label15:SetText("Normal Stock\nĐang cập nhật / Không có trái nào bán")
+end
+local Remotes12 = ReplicatedStorage:FindFirstChild("Remotes")
+local CommF_11 = Remotes12 and Remotes12:FindFirstChild("CommF_")
+if CommF_11 then
+	pcall(function()
+		CommF_11:InvokeServer("GetFruits", true)
+	end)
+end
+if Label16 then
+	Label16:SetText("Mirage Stock\nĐang cập nhật / Không có trái nào bán")
+end
 task.spawn(function(...)
 	task.wait(30)
-	local Remotes13 = ReplicatedStorage:WaitForChild("Remotes")
-	local CommF_12 = Remotes13:WaitForChild("CommF_")
-	CommF_12:InvokeServer("GetFruits", false)
-	Label15:SetText("Normal Stock\nĐang cập nhật / Không có trái nào bán")
-	local Remotes14 = ReplicatedStorage:WaitForChild("Remotes")
-	local CommF_13 = Remotes14:WaitForChild("CommF_")
-	CommF_13:InvokeServer("GetFruits", true)
-	Label16:SetText("Mirage Stock\nĐang cập nhật / Không có trái nào bán")
+	pcall(function()
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local comm = remotes and remotes:FindFirstChild("CommF_")
+		if comm then
+			comm:InvokeServer("GetFruits", false)
+		end
+	end)
+	if Label15 then
+		Label15:SetText("Normal Stock\nĐang cập nhật / Không có trái nào bán")
+	end
+	pcall(function()
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		local comm = remotes and remotes:FindFirstChild("CommF_")
+		if comm then
+			comm:InvokeServer("GetFruits", true)
+		end
+	end)
+	if Label16 then
+		Label16:SetText("Mirage Stock\nĐang cập nhật / Không có trái nào bán")
+	end
 	task.wait(30)
 end)
-local Controllers = ReplicatedStorage:WaitForChild("Controllers")
-local UI = Controllers:WaitForChild("UI")
-local FruitShop = UI:WaitForChild("FruitShop")
-local module6 = require(FruitShop)
+local Controllers = ReplicatedStorage:FindFirstChild("Controllers")
+local UI = Controllers and (Controllers:FindFirstChild("UI") or Controllers:WaitForChild("UI", 2))
+local FruitShop = UI and (UI:FindFirstChild("FruitShop") or UI:WaitForChild("FruitShop", 2))
+local module6
+if FruitShop then
+	pcall(function()
+		module6 = require(FruitShop)
+	end)
+end
 LeftGroupbox27:AddButton({
 	Text = "Open Fruit Shop",
 	Desc = "Mở cửa hàng bán Trái Ác Quỷ",
@@ -21632,14 +21815,22 @@ LeftGroupbox27:AddButton({
 			local CommF_15 = Remotes16:WaitForChild("CommF_")
 			CommF_15:InvokeServer("GetFruits", false)
 		end
-		module6:Open()
+		if module6 then
+			pcall(function()
+				module6:Open()
+			end)
+		end
 	end
 })
 LeftGroupbox27:AddButton({
 	Text = "Random Fruits",
 	Desc = "Mua ngẫu nhiên trái ác quỷ",
 	Callback = function(state, arg298)
-		RFGachaNetworkRF:InvokeServer({ BoxName = "ZiolesGacha", Context = "Purchase" })
+		if RFGachaNetworkRF then
+			pcall(function()
+				RFGachaNetworkRF:InvokeServer({ BoxName = "ZiolesGacha", Context = "Purchase" })
+			end)
+		end
 	end
 })
 LeftGroupbox27:AddToggle("Auto Buy Random Fruits", {
@@ -22010,7 +22201,14 @@ LeftGroupbox30:AddButton({
 	end
 })
 local LeftGroupbox31 = Tab38:AddLeftGroupbox("Travel - Island")
-local children9 = workspace._WorldOrigin.Locations:GetChildren()
+local children9 = {}
+pcall(function()
+	local origin = workspace:FindFirstChild("_WorldOrigin")
+	local locations = origin and origin:FindFirstChild("Locations")
+	if locations then
+		children9 = locations:GetChildren()
+	end
+end)
 for k11, v31 in pairs(children9) do
 end
 _G.Island = false
@@ -22721,7 +22919,9 @@ LeftGroupbox35:AddButton({
 	Text = "Join Selected Team",
 	Desc = "Đổi sang team đang chọn",
 	Callback = function(state, arg420)
-		CommF_:InvokeServer("SetTeam", "Marines")
+		pcall(function()
+			CommF_:InvokeServer("SetTeam", "Marines")
+		end)
 	end
 })
 LeftGroupbox35:AddButton({
@@ -23197,48 +23397,87 @@ task.spawn(function(...)
 	Map2:FindFirstChild("MysticIsland")
 	task.wait(1)
 end)
-local Modules5 = ReplicatedStorage:WaitForChild("Modules")
-local Remotes17 = ReplicatedStorage:WaitForChild("Remotes")
-local Net5 = Modules5:WaitForChild("Net")
-local Net6 = Modules5:WaitForChild("Net")
-Net6:WaitForChild("RE/ShootGunEvent")
-Remotes17:WaitForChild("Validator2")
-require(Net5)
+local Modules5 = ReplicatedStorage:FindFirstChild("Modules")
+local Remotes17 = ReplicatedStorage:FindFirstChild("Remotes")
+local Net5 = Modules5 and (Modules5:FindFirstChild("Net") or Modules5:WaitForChild("Net", 2))
+local Net6 = Modules5 and (Modules5:FindFirstChild("Net") or Modules5:WaitForChild("Net", 2))
+pcall(function()
+	if Net6 then
+		Net6:WaitForChild("RE/ShootGunEvent", 2)
+	end
+	if Remotes17 then
+		Remotes17:WaitForChild("Validator2", 2)
+	end
+	if Net5 then
+		require(Net5)
+	end
+end)
 -- Leaked By SL | Source Leak [https://discord.gg/zNyHGU6eUK] | More leaks in our Discord
 task.spawn(function(...)
-	require(Modules5.Flags)
+	pcall(function()
+		if not Modules5 then
+			return
+		end
+		require(Modules5.Flags)
+	end)
 	task.defer(function(...)
-		local PlayerScripts = Players.LocalPlayer:WaitForChild("PlayerScripts")
-		local children14 = PlayerScripts:GetChildren()
-		for i28, v47 in ipairs(children14) do
-		end
-		PlayerScripts.ChildAdded:Connect(function(child7)
-			task.wait(0.2)
+		pcall(function()
+			local PlayerScripts = Players.LocalPlayer:WaitForChild("PlayerScripts", 2)
+			if not PlayerScripts then
+				return
+			end
+			local children14 = PlayerScripts:GetChildren()
+			for i28, v47 in ipairs(children14) do
+			end
+			PlayerScripts.ChildAdded:Connect(function(child7)
+				task.wait(0.2)
+			end)
+			task.wait(1)
+			local children15 = PlayerScripts:GetChildren()
+			for i29, v48 in ipairs(children15) do
+			end
+			task.wait(1)
 		end)
-		task.wait(1)
-		local children15 = PlayerScripts:GetChildren()
-		for i29, v48 in ipairs(children15) do
-		end
-		task.wait(1)
 	end)
 end)
-workspace:WaitForChild("Enemies")
-workspace:WaitForChild("Characters")
-require(ReplicatedStorage.Modules.CombatUtil)
-RunService.Heartbeat:Connect(function(deltaTime5)
-	Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-	Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
-	workspace._WorldOrigin.Locations:FindFirstChild("Trial of Carnage")
+pcall(function()
+	if not workspace:FindFirstChild("Enemies") then
+		workspace:WaitForChild("Enemies", 2)
+	end
+	if not workspace:FindFirstChild("Characters") then
+		workspace:WaitForChild("Characters", 2)
+	end
 end)
-local module7 = require(ReplicatedStorage.Controllers.CombatController)
-getupvalue(module7.Attack, 9)
-local module8 = require(ReplicatedStorage.Global)
-module8[""] = function(arg483, arg484)
-	module8[""](arg483, arg484)
-	--[[ Leaked By SL | Source Leak [https://discord.gg/zNyHGU6eUK] - Join SL Discord ]]
-end
+pcall(function()
+	require(ReplicatedStorage.Modules.CombatUtil)
+end)
+RunService.Heartbeat:Connect(function(deltaTime5)
+	pcall(function()
+		local ch = Players.LocalPlayer and Players.LocalPlayer.Character
+		if ch then
+			ch:FindFirstChild("HumanoidRootPart")
+			ch:FindFirstChildOfClass("Tool")
+		end
+		local origin = workspace:FindFirstChild("_WorldOrigin")
+		local locations = origin and origin:FindFirstChild("Locations")
+		if locations then
+			locations:FindFirstChild("Trial of Carnage")
+		end
+	end)
+end)
+pcall(function()
+	local module7 = require(ReplicatedStorage.Controllers.CombatController)
+	if module7 and module7.Attack then
+		getupvalue(module7.Attack, 9)
+	end
+end)
 RunService.Heartbeat:Connect(function(deltaTime6)
-	Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+	pcall(function()
+		local ch = Players.LocalPlayer and Players.LocalPlayer.Character
+		if ch then
+			ch:FindFirstChildOfClass("Humanoid")
+		end
+	end)
 end)
 task.wait()
 getgenv().IsScriptLoading = false
@@ -23265,9 +23504,13 @@ task.spawn(function(...)
 	SaveConfig("auto_mastery_fruits", false)
 	_G.FarmMastery_Dev = false
 	SaveConfig("WalkSpeed", false)
-	local Humanoid = Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-	--[=[ SL | Source Leak [https://discord.gg/zNyHGU6eUK] - Join our Discord for more leaks ]=]
-	Humanoid.WalkSpeed = 16
+	pcall(function()
+		local ch = Players.LocalPlayer and Players.LocalPlayer.Character
+		local Humanoid = ch and ch:FindFirstChildOfClass("Humanoid")
+		if Humanoid then
+			Humanoid.WalkSpeed = 16
+		end
+	end)
 	SaveConfig("AutoDefense", false)
 	_G.Auto_Defense = false
 	SaveConfig("HopBerry", false)
@@ -23298,7 +23541,13 @@ task.spawn(function(...)
 	_G.AutoFarmNear = false
 	getgenv().WalkWater = true
 	-- Want more leaked hubs? Join SL | Source Leak: https://discord.gg/zNyHGU6eUK
-	workspace.Map["WaterBase-Plane"].Size = Vector3.new(1000, 112, 1000)
+	pcall(function()
+		local map = workspace:FindFirstChild("Map")
+		local water = map and map:FindFirstChild("WaterBase-Plane")
+		if water then
+			water.Size = Vector3.new(1000, 112, 1000)
+		end
+	end)
 	SaveConfig("AutoSwords", false)
 	_G.Auto_Sword = false
 	SaveConfig()
@@ -23333,8 +23582,10 @@ task.spawn(function(...)
 	_G.AimMethod = false
 	getgenv().AimPos = nil
 	_G.AimTarget = nil
-	local module9 = require(ReplicatedStorage.Global)
-	module9.updateMouseWrapper()
+	pcall(function()
+		local module9 = require(ReplicatedStorage.Global)
+		module9.updateMouseWrapper()
+	end)
 	SaveConfig()
 	SaveConfig()
 	_G.WebhookMirage = false
@@ -23465,8 +23716,13 @@ task.spawn(function(...)
 	SaveConfig("auto_farm_materials", false)
 	_G.AutoMaterial = false
 	SaveConfig("JumpPower", false)
-	local Humanoid2 = Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-	Humanoid2.JumpPower = 50
+	pcall(function()
+		local ch = Players.LocalPlayer and Players.LocalPlayer.Character
+		local Humanoid2 = ch and ch:FindFirstChildOfClass("Humanoid")
+		if Humanoid2 then
+			Humanoid2.JumpPower = 50
+		end
+	end)
 	SaveConfig("SwapDragoRace", false)
 	_G.BuyDrago = false
 	SaveConfig("AutoTweenEventFishingSpot", false)
